@@ -422,9 +422,14 @@ int mali_dt_info(struct platform_device *pdev, struct mali_plat_info_t *mpdata)
 #else
 int mali_clock_init_clk_tree(struct platform_device* pdev)
 {
-	//mali_dvfs_threshold_table *dvfs_tbl = &pmali_plat->dvfs_table[pmali_plat->def_clock];
+	mali_dvfs_threshold_table *dvfs_tbl = &pmali_plat->dvfs_table[pmali_plat->def_clock];
 	struct clk *clk_mali = pmali_plat->clk_mali;
 
+	/*
+	 * Scaling starts at def_clock and only sets the rate when the step
+	 * changes, so set it here or the GPU keeps its boot rate, xtal on GXL.
+	 */
+	clk_set_rate(clk_mali, dvfs_tbl->clk_freq);
 	clk_prepare_enable(clk_mali);
 
 	return 0;
